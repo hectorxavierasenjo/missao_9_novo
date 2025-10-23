@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Validador de Senha - Funcional</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .input-container {
+            position: relative;
+        }
+
+        .input-container input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .input-container input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #666;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .toggle-password:hover {
+            color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result.success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .result h3 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .result li {
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .result li:before {
+            content: "❌";
+            position: absolute;
+            left: 0;
+        }
+
+        .rules {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .rules h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .rules ul {
+            list-style: none;
+        }
+
+        .rules li {
+            margin-bottom: 8px;
+            padding-left: 25px;
+            position: relative;
+            color: #555;
+        }
+
+        .rules li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .examples {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e1e5e9;
+        }
+
+        .examples h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .example-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .example-btn {
+            padding: 8px 15px;
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .status.online {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.offline {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            color: #1976d2;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box p {
+            color: #1565c0;
+            font-size: 0.95rem;
+        }
+
+        .json-response {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .example-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-shield-alt"></i> Validador de Senha</h1>
+            <p>Teste a validação de senhas com regras de segurança</p>
+        </div>
+
+        <div class="info-box">
+            <h4><i class="fas fa-info-circle"></i> Sistema Funcional</h4>
+            <p>Esta versão funciona completamente no navegador usando JavaScript com regex. Simula a API backend com as mesmas regras de validação.</p>
+        </div>
+
+        <div class="rules">
+            <h3><i class="fas fa-list-check"></i> Regras de Validação</h3>
+            <ul>
+                <li>Mínimo de 8 caracteres</li>
+                <li>Pelo menos 1 letra maiúscula (A-Z)</li>
+                <li>Pelo menos 1 número (0-9)</li>
+                <li>Pelo menos 1 caractere especial (!@#$%^&*)</li>
+            </ul>
+        </div>
+
+        <form id="passwordForm">
+            <div class="form-group">
+                <label for="password">Digite uma senha para validar:</label>
+                <div class="input-container">
+                    <input type="password" id="password" name="password" placeholder="Digite sua senha aqui..." required>
+                    <button type="button" class="toggle-password" onclick="togglePassword()">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                <i class="fas fa-check"></i>
+                Validar Senha
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Validando senha...</p>
+        </div>
+
+        <div id="result"></div>
+
+        <div class="examples">
+            <h3><i class="fas fa-lightbulb"></i> Exemplos para Testar</h3>
+            <div class="example-buttons">
+                <button class="example-btn" onclick="setPassword('MinhaSenh@123')">Senha Válida</button>
+                <button class="example-btn" onclick="setPassword('abc')">Múltiplos Erros</button>
+                <button class="example-btn" onclick="setPassword('minhasenha123!')">Sem Maiúscula</button>
+                <button class="example-btn" onclick="setPassword('MinhaSenha!')">Sem Número</button>
+                <button class="example-btn" onclick="setPassword('MinhaSenha123')">Sem Especial</button>
+                <button class="example-btn" onclick="setPassword('Abc1!')">Muito Curta</button>
+            </div>
+        </div>
+
+        <div class="status online">
+            <i class="fas fa-circle"></i> Sistema Online - Validação JavaScript
+        </div>
+    </div>
+
+    <script>
+        let isPasswordVisible = false;
+
+        // Alternar visibilidade da senha
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.toggle-password i');
+            
+            if (isPasswordVisible) {
+                passwordInput.type = 'password';
+                toggleBtn.className = 'fas fa-eye';
+                isPasswordVisible = false;
+            } else {
+                passwordInput.type = 'text';
+                toggleBtn.className = 'fas fa-eye-slash';
+                isPasswordVisible = true;
+            }
+        }
+
+        // Definir senha de exemplo
+        function setPassword(password) {
+            document.getElementById('password').value = password;
+            document.getElementById('password').focus();
+        }
+
+        // Simular API - Validar senha usando regex (Desafio Bônus)
+        function validarSenha(senha) {
+            const erros = [];
+            
+            // Verificar se a senha foi fornecida
+            if (!senha) {
+                return {
+                    valida: false,
+                    erros: ['A senha é obrigatória']
+                };
+            }
+            
+            // Regra 1: Mínimo de 8 caracteres
+            if (senha.length < 8) {
+                erros.push("A senha precisa ter no mínimo 8 caracteres");
+            }
+            
+            // Regra 2: Pelo menos 1 letra maiúscula (usando regex)
+            if (!/[A-Z]/.test(senha)) {
+                erros.push("A senha precisa ter pelo menos 1 letra maiúscula");
+            }
+            
+            // Regra 3: Pelo menos 1 número (usando regex)
+            if (!/\d/.test(senha)) {
+                erros.push("A senha precisa ter pelo menos 1 número");
+            }
+            
+            // Regra 4: Pelo menos 1 caractere especial (usando regex)
+            if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(senha)) {
+                erros.push("A senha precisa ter pelo menos 1 caractere especial (!@#$%^&*)");
+            }
+            
+            return {
+                valida: erros.length === 0,
+                erros: erros
+            };
+        }
+
+        // Simular delay da API
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Simular chamada da API
+        async function validatePassword(password) {
+            // Simular delay de rede
+            await delay(800);
+            
+            // Retornar resultado da validação
+            return validarSenha(password);
+        }
+
+        // Mostrar resultado
+        function showResult(data, isError = false) {
+            const resultDiv = document.getElementById('result');
+            
+            if (isError) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Erro</h3>
+                        <p>${data}</p>
+                    </div>
+                `;
+            } else if (data.valida) {
+                resultDiv.innerHTML = `
+                    <div class="result success">
+                        <h3><i class="fas fa-check-circle"></i> Senha Válida!</h3>
+                        <p>A senha atende a todos os critérios de segurança.</p>
+                        <div class="json-response">
+                            <strong>Resposta JSON da API:</strong><br>
+                            <code>{"valida": true}</code>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <h3><i class="fas fa-times-circle"></i> Senha Inválida</h3>
+                        <ul>
+                            ${data.erros.map(erro => `<li>${erro}</li>`).join('')}
+                        </ul>
+                        <div class="json-response">
+                            <strong>Resposta JSON da API:</strong><br>
+                            <code>{"valida": false, "erros": ${JSON.stringify(data.erros)}}</code>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Manipular envio do formulário
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            // Mostrar loading
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            result.innerHTML = '';
+            
+            try {
+                // Simular chamada da API
+                const data = await validatePassword(password);
+                showResult(data);
+                
+            } catch (error) {
+                showResult(error.message, true);
+            } finally {
+                // Esconder loading
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        // Validação em tempo real enquanto digita
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            if (password.length > 0) {
+                // Validação rápida sem loading
+                const data = validarSenha(password);
+                if (data.valida) {
+                    this.style.borderColor = '#28a745';
+                } else {
+                    this.style.borderColor = '#dc3545';
+                }
+            } else {
+                this.style.borderColor = '#e1e5e9';
+            }
+        });
+
+        // Log de inicialização
+        console.log('🔐 Validador de Senha Funcional carregado!');
+        console.log('✅ Implementação com regex (desafio bônus)');
+        console.log('🎯 Regras: 8+ chars, maiúscula, número, especial');
+        console.log('🚀 Simulando API backend com JavaScript');
+    </script>
+</body>
+</html>
